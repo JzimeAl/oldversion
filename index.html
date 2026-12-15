@@ -21,7 +21,7 @@
 }
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#0d1219;color:var(--ivory);font:17px/1.45 var(--font-ui);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-#game,#touch{position:fixed;inset:0}#touch{z-index:1}
+#game,#touch{position:fixed;inset:0}#touch{z-index:1;touch-action:none}
 
 /* HUD (estilo Serafim: sem caixas pesadas, texto nítido com sombra multicamada) */
 #hud{position:fixed;left:0;right:0;top:0;z-index:2;pointer-events:none;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start}
@@ -230,6 +230,7 @@ h3{margin:8px 0 6px;font:700 17px var(--font-title);color:var(--accent);text-sha
 #dbgL .e{color:#ff8a8a}#dbgL .w{color:#ffd36b}#dbgL .g{color:#b6ffd0}
 
 /* Responsivo */
+@media (hover:none) and (pointer:coarse){#camB{display:none}}
 @media (orientation:portrait){#mis{top:calc(max(10px,env(safe-area-inset-top)) + 168px);max-width:92vw}#mm{width:124px;height:124px}#stones{right:calc(max(10px,env(safe-area-inset-right)) + 136px)}#camB{top:calc(max(8px,env(safe-area-inset-top)) + 138px)}}
 @media (max-height:540px){#menu h1{font-size:clamp(30px,8vh,46px)}#menu .go{min-height:40px;font-size:18px;margin-top:3px}#menu .opt{margin:4px 0 8px}#menu .opt button{min-height:38px}}
 @media (orientation:landscape) and (max-height:540px){
@@ -274,7 +275,7 @@ h3{margin:8px 0 6px;font:700 17px var(--font-title);color:var(--accent);text-sha
   <button class="go" id="lbB">Registro de Runs</button>
   <button class="go" id="credB">Créditos e músicas</button>
   <button class="go" id="howB">Como jogar</button>
-  <div class="hint" id="howT" hidden>Ande com WASD ou arraste na tela. Chegue perto dos cristais para minerar (cristal amarelo vale 10× o roxo!). Abra <b>Construir (B)</b> para evoluir a Fogueira (sobe luz, arma, vida, torres e o limite máximo de torres), erguer muralhas, recrutar ajudantes no Alojamento e gerenciar seu Povo. Ao subir de nível você escolhe 1 de 3 talentos. <b>Espaço</b> usa a habilidade da classe, <b>Shift</b> esquiva, <b>G</b> pula, <b>F</b> melhora a torre perto (até nv 7), <b>Q</b> Pulso, <b>E</b> Lanterna (custo dobra a cada nível!), <b>1/2/3</b> velocidade, <b>Z/X</b> giram a câmera. Objetivo: chegue à <b>Noite 15</b> com a <b>Grande Muralha da Baía (5/5)</b> para a Batalha Final!</div>
+  <div class="hint" id="howT" hidden>Ande com WASD ou arraste na metade esquerda (no celular, arraste na metade direita para girar e olhar para cima/baixo). No PC, arraste com o botão direito, use a roda do mouse ou <b>Z/X</b> (girar) e <b>C/V</b> (cima/baixo). Chegue perto dos cristais para minerar (cristal amarelo vale 10× o roxo!). Abra <b>Construir (B)</b> para evoluir a Fogueira (sobe luz, arma, vida, torres e o limite máximo de torres), erguer muralhas, recrutar ajudantes no Alojamento e gerenciar seu Povo. Ao subir de nível você escolhe 1 de 3 talentos. <b>Espaço</b> usa a habilidade da classe, <b>Shift</b> esquiva, <b>G</b> pula, <b>F</b> melhora a torre perto (até nv 7), <b>Q</b> Pulso, <b>E</b> Lanterna (custo sobe por nível), <b>1/2/3</b> velocidade. Objetivo: chegue à <b>Noite 15</b> com a <b>Grande Muralha da Baía (5/5)</b> para a Batalha Final!</div>
   <span id="best"></span>
  </div>
  <div id="ms1" hidden class="ng-form">
@@ -728,7 +729,7 @@ function start(sv){document.body.classList.remove('inmenu');ac();clearWorld();
  if(!sv&&S.cls){S.maxHp+=cls().hp;S.hp=S.maxHp}
  if(sv){const flv=(sv.fire&&sv.fire.lv)||1;Object.assign(S,{runId:sv.runId||S.runId,night:sv.night,stones:sv.stones,hp:sv.hp,maxHp:sv.maxHp,fire:sv.fire,wl:Math.max(sv.wl||1,flv),tl:Math.min(MAX_TLV,Math.max(sv.tl||1,flv)),kills:sv.kills||0,hmined:sv.hmined||0,baseDmg:sv.baseDmg||0,heroDmg:sv.heroDmg||0,won:!!sv.won,survs:sv.survs||[],wlv:sv.wlv||1,house:sv.house||0,lord:sv.lord||0,exp:unpackE(sv.exp),xp:sv.xp||0,watch:sv.watch||0,tal:sv.tal||{},pendLv:sv.pendLv||0,disc:sv.disc||{},pet:!!sv.pet,rail:!!sv.rail,mis:sv.mis||null,eco:Object.assign(ecoNew(),sv.eco||{}),bay:Object.assign({wall:0,farol:0,bossDone:false},sv.bay||(sv.cal?{wall:sv.cal.stage||0,farol:sv.cal.farol||0,bossDone:!!sv.cal.done}:{})),tips:sv.tips||{}});(sv.traps||[]).forEach(t=>mkTrap('spk',t[1],t[2],t[3],t[4]));(sv.towers||[]).forEach(t=>mkTower(t[0],t[1],t[2],Math.min(MAX_TLV,t[3]||1)));S.secs=(sv.secs||[]).map(([a,hp,gt])=>({a,hp,max:1,gate:!!gt}));rebuildWalls()}
  else{store.del('nevoa2');[0,1,2,3].forEach(i=>S.secs.push({a:(GA+i*Math.PI/2)%TAU,hp:1e9,max:1,gate:i===0}));rebuildWalls()}
- placeSurv();buildHouse();spawnDay();onStart();ecoReset();$('menu').hidden=true;$('over').hidden=true;$('winp').hidden=true;$('bossBar').hidden=true;$('lvlp').hidden=true;$('balp').hidden=true;running=true;paused=false;camZ=1.3;tq.length=0;
+ placeSurv();buildHouse();spawnDay();onStart();ecoReset();$('menu').hidden=true;$('over').hidden=true;$('winp').hidden=true;$('bossBar').hidden=true;$('lvlp').hidden=true;$('balp').hidden=true;running=true;paused=false;camZ=1.3;camPitch=0;tq.length=0;
  balInitRun();if(sv)toast(`Dia ${S.night}: de volta à fogueira.`);bayBuild();plStyle();renderGrid();if(S.pendLv>0)openTalentPick()}
 // ---------- construir (Fogueira = limite de torres + herói/torres; Muralha unificada; Alojamento recruta) ----------
 const BL=[
@@ -801,10 +802,23 @@ addEventListener('keydown',e=>{
  else if(['1','2','3'].includes(k))setSpd(+k);
 });
 addEventListener('keyup',e=>{if(e.key)keys[e.key.toLowerCase()]=0});
-let joy=null;const jb=$('jb'),jk=$('jk'),tch=$('touch');
-tch.addEventListener('pointerdown',e=>{ac();if($('sheet').classList.contains('open')){closeSheet();return}joy={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};jb.style.display='block';jb.style.left=e.clientX+'px';jb.style.top=e.clientY+'px';jk.style.transform='translate(-50%,-50%)';try{tch.setPointerCapture(e.pointerId)}catch(_){}});
-tch.addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;let dx=e.clientX-joy.x,dy=e.clientY-joy.y;const d=Math.hypot(dx,dy);if(d>50){dx*=50/d;dy*=50/d}joy.dx=dx;joy.dy=dy;jk.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`});
-const up=e=>{if(joy&&e.pointerId===joy.id){joy=null;jb.style.display='none'}};tch.addEventListener('pointerup',up);tch.addEventListener('pointercancel',up);
+let joy=null,camDrag=null;const jb=$('jb'),jk=$('jk'),tch=$('touch');
+tch.addEventListener('pointerdown',e=>{ac();if($('sheet').classList.contains('open')){closeSheet();return}
+ if(e.pointerType==='touch'&&e.clientX>=innerWidth*.5){
+  if(!camDrag){camDrag={id:e.pointerId,x:e.clientX,y:e.clientY};try{tch.setPointerCapture(e.pointerId)}catch(_){}}
+  return;
+ }
+ if(joy)return;
+ joy={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};jb.style.display='block';jb.style.left=e.clientX+'px';jb.style.top=e.clientY+'px';jk.style.transform='translate(-50%,-50%)';try{tch.setPointerCapture(e.pointerId)}catch(_){}});
+tch.addEventListener('pointermove',e=>{
+ if(camDrag&&e.pointerId===camDrag.id){
+  camYaw-=(e.clientX-camDrag.x)*.0065;
+  camPitch=clampPitch(camPitch-(e.clientY-camDrag.y)*.005);
+  camDrag.x=e.clientX;camDrag.y=e.clientY;return;
+ }
+ if(!joy||e.pointerId!==joy.id)return;
+ let dx=e.clientX-joy.x,dy=e.clientY-joy.y;const d=Math.hypot(dx,dy);if(d>50){dx*=50/d;dy*=50/d}joy.dx=dx;joy.dy=dy;jk.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`});
+const up=e=>{if(camDrag&&e.pointerId===camDrag.id)camDrag=null;if(joy&&e.pointerId===joy.id){joy=null;jb.style.display='none'}};tch.addEventListener('pointerup',up);tch.addEventListener('pointercancel',up);
 $('atk').addEventListener('pointerdown',e=>{e.preventDefault();ac();doSpin()});
 const wave=new R.Mesh(new R.RingGeometry(.85,1,64),new R.MeshBasicMaterial({color:0xffb060,transparent:true,opacity:0,side:R.DoubleSide,depthWrite:false,fog:false}));wave.rotation.x=-Math.PI/2;wave.position.y=.3;scene.add(wave);let waveT=0;
 function doPulse(){if(!S||!running||paused||S.dead)return;if(S.pcd>0)return toast(`Pulso recarregando: ${Math.ceil(S.pcd)}s`);if(S.fire.fuel<20)return toast('Chama fraca demais para o Pulso');S.fire.fuel-=15;S.pcd=20;waveT=.7;shake(.35);vib(60);snd('pulse');flashA=.25;const rr=RW(S.fire.lv)+7,dm=30*S.fire.lv;
@@ -971,7 +985,7 @@ function visuals(dt){trStep(dt);const s=S,menu=!s;let nf=menu?.9:s.phase==='nigh
  scene.fog.far=110+(vis*(s&&s.ev==='fog'?.6:1)-110)*nf;scene.fog.near=scene.fog.far*.3;hemi.intensity=.75-.5*nf;sunL.intensity=.75*(1-nf*.95);
  mistM.opacity=.08+nf*.4;const mr=RW(lv)+3;windA+=dt*.03;const wx=Math.cos(windA),wz=Math.sin(windA)*.5;mistM.rotation+=dt*.02;mists.forEach(m=>{m.position.x+=m.userData.v*dt*wx*1.6;m.position.z+=m.userData.v*dt*wz;if(m.position.x>45)m.position.x=-45;if(m.position.x<-45)m.position.x=45;if(Math.abs(m.position.z)>45)m.position.z*=-.98;if(Math.hypot(m.position.x,m.position.z)<mr)m.position.z+=m.position.z<0?-12:12});
  const port=innerWidth/innerHeight<.8;
- if(!menu){const zt=1.3+((inside?.72+.07*lv:.58)-1.3)*nf;camZ+=(zt-camZ)*Math.min(1,dt*1.5);{const lo=cfgO.cam!==0,cz=lo?.8+.2*camZ:camZ,H=(lo?(port?9.5:7.4):(port?19:14))*cz,D=(lo?(port?15:13):(port?14:11))*cz;camP.set(s.px+Math.sin(camYaw)*D,H,s.pz+Math.cos(camYaw)*D)}cam.position.lerp(camP,Math.min(1,dt*5));look.lerp(pl.position,Math.min(1,dt*6));if(shakeA>0){cam.position.x+=rnd(-1,1)*shakeA;cam.position.y+=rnd(-1,1)*shakeA;shakeA=Math.max(0,shakeA-dt*.9)}cam.lookAt(look.x,look.y+(cfgO.cam!==0?2.4:0),look.z)}
+ if(!menu){const zt=1.3+((inside?.72+.07*lv:.58)-1.3)*nf;camZ+=(zt-camZ)*Math.min(1,dt*1.5);{const lo=cfgO.cam!==0,cz=lo?.8+.2*camZ:camZ,H0=(lo?(port?9.5:7.4):(port?19:14))*cz,D0=(lo?(port?15:13):(port?14:11))*cz,rad=Math.hypot(H0,D0),elev=Math.max(.08,Math.min(1.42,Math.atan2(H0,D0)-camPitch)),H=Math.max(1.5,Math.sin(elev)*rad)+plY*.5,D=Math.cos(elev)*rad;camP.set(s.px+Math.sin(camYaw)*D,H,s.pz+Math.cos(camYaw)*D)}cam.position.lerp(camP,Math.min(1,dt*5));look.lerp(pl.position,Math.min(1,dt*6));if(shakeA>0){cam.position.x+=rnd(-1,1)*shakeA;cam.position.y+=rnd(-1,1)*shakeA;shakeA=Math.max(0,shakeA-dt*.9)}const loOff=(cfgO.cam!==0?2.4:0)+(camPitch>0?camPitch*8.5:camPitch*1.8);cam.lookAt(look.x,look.y+loOff,look.z)}
  {const fs2=menu?1:Math.max(.2,fs);for(let i=0;i<EN;i++){ep[i*3+1]+=ev[i]*dt*fs2;ep[i*3]+=Math.sin(now*2+i)*dt*.3;if(ep[i*3+1]>5+lv*.5){ep[i*3+1]=.3;ep[i*3]=rnd(-.5,.5);ep[i*3+2]=rnd(-.5,.5)}}eg.attributes.position.needsUpdate=true;embers.visible=fs>0}
  for(let i=bursts.length-1;i>=0;i--){const b=bursts[i];b.t-=dt;for(let j=0;j<b.v.length;j++){b.a[j*3]+=b.v[j][0]*dt;b.a[j*3+1]+=b.v[j][1]*dt;b.a[j*3+2]+=b.v[j][2]*dt;b.v[j][1]-=3*dt}b.pt.geometry.attributes.position.needsUpdate=true;b.pt.material.opacity=Math.max(0,b.t/.7);if(b.t<=0){scene.remove(b.pt);b.pt.geometry.dispose();b.pt.material.dispose();bursts.splice(i,1)}}
  flashA=Math.max(0,flashA-dt*2);$('flash').style.opacity=flashA.toFixed(2);if(s){s.hurtT=Math.max(0,s.hurtT-dt);$('hurt').style.opacity=Math.min(.7,s.hurtT*2.5).toFixed(2)}toastTick(dt)}
@@ -1772,15 +1786,17 @@ let propG=null,propR=0;function campProps(){if(!S||!MDL.q_Barrel)return;const r=
 function qRefresh(){if(!S)return;try{buildHouse();buildLord();buildWatch();S.towers.forEach(qTower);campProps()}catch(e){console.error('modelos survive',e)}}
 mdlInit();
 // ===== Câmera giratória, Baía (Grande Muralha & Farol) e Batalha Final (Colosso da Névoa) =====
-let camYaw=0,camSpin=0;
+let camYaw=0,camPitch=0,camSpin=0;
+const clampPitch=v=>Math.max(-.82,Math.min(.82,v));
 const camHold=(id,d)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();camSpin=d;try{b.setPointerCapture(e.pointerId)}catch(_){}});['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,()=>{camSpin=0}))};
 camHold('camL',1);camHold('camR',-1);
-$('camL').addEventListener('dblclick',()=>{camYaw=0});$('camR').addEventListener('dblclick',()=>{camYaw=0});
-let rDrag=null;addEventListener('pointerdown',e=>{if(e.button===2&&e.target===$('touch')){e.stopImmediatePropagation();rDrag=e.clientX}},true);
-addEventListener('pointermove',e=>{if(rDrag!=null){camYaw-=(e.clientX-rDrag)*.006;rDrag=e.clientX}});addEventListener('pointerup',e=>{if(e.button===2)rDrag=null});
+$('camL').addEventListener('dblclick',()=>{camYaw=0;camPitch=0});$('camR').addEventListener('dblclick',()=>{camYaw=0;camPitch=0});
+let rDrag=null;addEventListener('pointerdown',e=>{if(e.button===2&&e.target===$('touch')){e.stopImmediatePropagation();rDrag={x:e.clientX,y:e.clientY}}},true);
+addEventListener('pointermove',e=>{if(rDrag!=null){camYaw-=(e.clientX-rDrag.x)*.006;camPitch=clampPitch(camPitch-(e.clientY-rDrag.y)*.005);rDrag.x=e.clientX;rDrag.y=e.clientY}});addEventListener('pointerup',e=>{if(e.button===2)rDrag=null});
+addEventListener('wheel',e=>{if(!S||!running||paused||e.target!==$('touch'))return;e.preventDefault();camPitch=clampPitch(camPitch-Math.sign(e.deltaY)*.07)},{passive:false});
 addEventListener('contextmenu',e=>{if(e.target===$('touch'))e.preventDefault()});
 $('cCam').onclick=()=>{cfgO.cam=cfgO.cam===0?1:0;applyCfg()};
-function camTick(dt){const k=(keys.z?1:0)-(keys.x?1:0)+camSpin;if(k)camYaw+=k*1.9*dt}
+function camTick(dt){const k=(keys.z?1:0)-(keys.x?1:0)+camSpin;if(k)camYaw+=k*1.9*dt;const pk=(keys.c||keys.pageup?1:0)-(keys.v||keys.pagedown?1:0);if(pk)camPitch=clampPitch(camPitch+pk*1.3*dt)}
 
 // medição de poder de fogo (DPS) da base do jogador
 function calcBaseDps(){
